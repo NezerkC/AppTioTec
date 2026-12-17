@@ -1,61 +1,60 @@
-# 04 · Planificación Colaborativa en GitHub Projects y Pipeline CI/CD (Guía 7)
+# 04 · Planificación Colaborativa en GitHub Projects y Pipeline CI/CD
 
-> 📌 En este proyecto utilizamos **GitHub Projects + GitHub Issues** automatizados mediante **GitHub Actions CI**, reemplazando tableros externos por trazabilidad integrada directamente con el código fuente.
+> 📌 **Gestión de proyecto validada (IE 3.3.2):** En este proyecto utilizamos **GitHub Projects + GitHub Issues + Auto-Tracker** como herramienta oficial de planificación y seguimiento ágil, **en reemplazo de Trello** (confirmado con el docente), logrando trazabilidad directa entre backlog, commits, Pull Requests y código fuente.
+
+- **Tablero oficial:** [GitHub Projects (AppTioTec · Unidades 2 y 3)](https://github.com/users/NezerkC/projects/5)
 
 ---
 
 ## 1. Automatización CI/CD Configurada en `.github/`
 
-El repositorio cuenta con dos flujos de trabajo (*workflows*) automáticos en [`.github/workflows/`](../.github/workflows):
+El repositorio cuenta con tres flujos de trabajo (*workflows*) automáticos en [`.github/workflows/`](../.github/workflows):
 
 | Workflow | Archivo | ¿Qué hace automáticamente? |
 | :--- | :--- | :--- |
-| **1. Sincronizador de Backlog (GitHub Projects)** | [`.github/workflows/seed-project-backlog.yml`](../.github/workflows/seed-project-backlog.yml) | Crea las etiquetas semánticas (`estado: finalizado`, `estado: en-curso`, `estado: por-hacer`, `prioridad: alta`, capas MVVM) y genera automáticamente las **10 tareas oficiales de la Unidad 2** como *GitHub Issues*, cerrando las ya completadas para que el tablero Kanban refleje el estado real. |
-| **2. Android CI · Build & Test** | [`.github/workflows/android-ci.yml`](../.github/workflows/android-ci.yml) | En cada `git push` o `Pull Request` a `main`, levanta una máquina Ubuntu con JDK 17, compila todo el código Kotlin/Compose (`compileDebugKotlin`), ejecuta los tests unitarios (`testDebugUnitTest`) y genera el instalador **`AppTioTec-debug-apk`** descargable. |
-| **3. Plantilla de Tareas** | [`.github/ISSUE_TEMPLATE/tarea-tiotec.yml`](../.github/ISSUE_TEMPLATE/tarea-tiotec.yml) | Formulario interactivo para crear nuevas tareas seleccionando la Guía del AVA y la capa MVVM correspondiente. |
+| **1. Sincronizador de Backlog (GitHub Projects)** | [`.github/workflows/seed-project-backlog.yml`](../.github/workflows/seed-project-backlog.yml) | Crea las etiquetas semánticas (`estado: finalizado`, `estado: en-curso`, `estado: por-hacer`, `prioridad: alta`, capas MVVM) y genera los Issues base de la Unidad 2 sin duplicados. |
+| **2. Auto-Tracker & AI Task Coach** | [`.github/workflows/auto-progress-tracker.yml`](../.github/workflows/auto-progress-tracker.yml) | En cada `push` a `main` o ejecución manual, inspecciona el código Kotlin, el backend Spring Boot, `README.md` y `docs/` para las **16 tareas verificables (10 de Unidad 2 + 6 de cierre EFT)**, cierra Issues cumplidos, marca checkboxes `[x]`, asigna al autor y publica el resumen en Actions. |
+| **3. Android CI & Backend Spring Boot** | [`.github/workflows/android-ci.yml`](../.github/workflows/android-ci.yml) | En cada `push` o `Pull Request` a `main`, ejecuta en paralelo: **Android (JDK 17)** con `compileDebugKotlin`, `testDebugUnitTest`, `koverVerifyDebug` (cobertura ≥ 80%) y `assembleDebug`; y **Spring Boot (JDK 21)** con `./mvnw test -B`. |
+| **4. Plantilla de Tareas** | [`.github/ISSUE_TEMPLATE/tarea-tiotec.yml`](../.github/ISSUE_TEMPLATE/tarea-tiotec.yml) | Formulario estructurado para crear nuevas tareas indicando Guía del AVA y capa arquitectónica. |
+
+Además, el script local [`progreso.ps1`](../progreso.ps1) replica las mismas 16 reglas en Windows PowerShell 5.1 para verificar el avance y el historial de aportes antes de hacer `push`.
 
 ---
 
-## 2. Cómo Conectar los Issues al Tablero Visual de GitHub Projects (En 30 segundos)
+## 2. Cómo Conectar los Issues al Tablero Visual de GitHub Projects
 
-Una vez que el workflow `seed-project-backlog.yml` termina de ejecutarse en la pestaña **Actions** de GitHub:
-
-1. En el repositorio [`NezerkC/AppTioTec`](https://github.com/NezerkC/AppTioTec), haz clic en la pestaña superior **`Projects`** $\rightarrow$ **`New project`**.
-2. Selecciona la plantilla **`Board` (Tablero Kanban)** y nómbralo **`AppTioTec · Unidad 2`**.
-3. En la parte inferior de la columna **Todo**, haz clic en **`+ Add item` $\rightarrow$ `Add item from repository`**.
-4. Selecciona el repositorio `AppTioTec`, marca los 10 Issues generados automáticamente y presiona **`Add selected items`**:
-   * Las **Tareas 01 a 03** (ya cerradas) pasarán automáticamente a la columna **`Done` (Finalizado)**.
-   * Las **Tareas 04 y 05** van en **`In Progress` (En curso)**.
-   * Las **Tareas 06 a 10** quedan en **`Todo` (Por hacer)**.
+1. Abrir el tablero oficial [**GitHub Projects (AppTioTec · Unidades 2 y 3)**](https://github.com/users/NezerkC/projects/5) desde el repositorio [`NezerkC/AppTioTec`](https://github.com/NezerkC/AppTioTec).
+2. Usar la vista **Board (Kanban)** con columnas `Todo`, `In Progress` y `Done`.
+3. Vincular los Issues mediante **`+ Add item` → `Add item from repository`** o automatización integrada *Item closed → Done*.
 
 ---
 
-## 3. Estado del Backlog en GitHub Issues / Projects (50% Completado)
+## 3. Estado Actual del Backlog (Unidad 2 + Fase EFT)
 
-### ✅ Columna 1: Finalizado (`Done` · `estado: finalizado`)
-* **Issue #1 · `[Tarea 01 · Guía 7]`:** Levantamiento de Requerimientos y Reglas de Negocio (Caso TíoTec).
-* **Issue #2 · `[Tarea 02 · Guía 7]`:** Configuración Inicial del Proyecto Android con Jetpack Compose y MVVM.
-* **Issue #3 · `[Tarea 03 · Guía 7]`:** Implementación de Modelos de Dominio, Repositorio y `TioTecViewModel`.
-* **Issue #4 · `[Tarea 04 · Guía 8 y 9]`:** Construcción Visual del Dashboard Principal y Adaptabilidad Material 3.
-* **Issue #5 · `[Tarea 05 · Guía 10]`:** Flujo de Navegación Estructurada (`Scaffold`, `TopAppBar` y `NavigationBar`).
+- **Unidad 2 (Issues #1–#13):** **100% completada (10/10 tareas técnicas verificadas)**, incluyendo MVVM, Navigation, formularios validados, cuestionario de 4 pilares, animaciones + DataStore, cámara + notificaciones, Room SQLite, historial y asistencia simulada.
+- **Unidad 3 / EP4 (PRs #26–#35):** Cuidado Tech con telemetría en vivo, microservicio Spring Boot con H2 persistente, consumo de `endoflife.date`, cobertura Kover y APK release firmado.
+- **Cierre EFT (Issues #36–#43 · 6/6 tareas EFT automatizadas):**
+  - `[EFT-01]` Endpoint `PUT /api/v1/diagnosticos/{id}` con tests de servicio y controlador + documentación en `README.md`.
+  - `[EFT-04]` Excepciones específicas (`ejecutarLlamadaRemota`) y traducción clara en `MensajeError.kt` sin `localizedMessage` crudo.
+  - `[EFT-05]` Eliminación remota `DELETE /api/v1/diagnosticos/{id}` desde la app tolerando `404`.
+  - `[EFT-06]` Extensión del Autopilot (`auto-progress-tracker.yml`, `progreso.ps1` y documentación de planificación).
+  - `[EFT-07]` Paleta propia MD3 TíoTec (`dynamicColor = false`) y test de contraste WCAG 2.1 AA (`>= 4.5:1`).
+  - `[EFT-08]` Limpieza de código muerto (`CamaraLauncher.kt`), guía de defensa (`07-Guia-Defensa-EFT.md`), backlog (`08-Backlog-Del-Proyecto.md`) y APK release actualizado.
 
-### 🔄 Columna 2: En Curso (`In Progress` · `estado: en-curso`)
-* **Issue #6 · `[Tarea 06 · Guía 11]`:** Pantalla de Perfil Ficticio e Inventario de Dispositivos con Validación Reactiva.
-
-### 📋 Columna 3: Por Hacer (`Todo` · `estado: por-hacer`)
-* **Issue #7 · `[Tarea 07 · Guía 11]`:** Pantalla Interactiva del Cuestionario Preventivo (4 Pilares de Seguridad).
-* **Issue #8 · `[Tarea 08 · Guía 12]`:** Semáforo de Riesgo Animado y Persistencia de Perfil con DataStore.
-* **Issue #9 · `[Tarea 09 · Guía 13]`:** Integración de Recursos Nativos: Cámara para Dispositivos y Notificaciones.
-* **Issue #10 · `[Tarea 10 · Actividad 2.5]`:** Persistencia Relacional Local con Room Database (SQLite).
+El detalle completo por Issue y Pull Request está documentado en [`08-Backlog-Del-Proyecto.md`](./08-Backlog-Del-Proyecto.md).
 
 ---
 
-## 4. Cómo Cerrar Tareas Automáticamente desde un Commit
+## 4. Cómo Consultar Aportes Individuales y Cerrar Tareas
 
-Cuando tú o tu compañero terminen una tarea, pueden cerrarla y moverla automáticamente a la columna **Done** en GitHub Projects escribiendo el número del Issue en el mensaje del commit:
+Para evidenciar la participación de cada integrante (IE 3.3.2):
 
-```bash
-git commit -m "feat(ui): implementar dashboard preventivo Material 3 (closes #4)"
-git push origin main
-```
-Al subir el commit, GitHub cerrará el **Issue #4** y moverá su tarjeta a **Done** automáticamente.
+- **En GitHub web:** Pestaña **Insights → Contributors** del repositorio y asignaciones en [GitHub Projects](https://github.com/users/NezerkC/projects/5).
+- **En terminal local:**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\progreso.ps1
+  git shortlog -sn --all
+  git log --author="NezerkC" --oneline
+  git log --author="Daakhen" --oneline
+  ```
+- **Cierre automático por commit:** Incluir `closes #<numero>` en el mensaje del commit al fusionar en `main`, o dejar que `auto-progress-tracker.yml` valide los criterios en código y cierre el Issue automáticamente.
