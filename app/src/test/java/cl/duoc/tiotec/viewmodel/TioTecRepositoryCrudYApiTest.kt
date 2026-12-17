@@ -193,9 +193,9 @@ class TioTecRepositoryCrudYApiTest {
         advanceUntilIdle()
 
         assertNotNull(vm.uiState.value.errorFormulario)
-        assertTrue(
-            "Debió fallar con error de conexión o parseo sin lanzar excepción no capturada",
-            vm.uiState.value.errorFormulario!!.contains("Fallo al conectar con Spring Boot")
+        assertEquals(
+            "No se pudo sincronizar con Spring Boot: La dirección del servidor no es válida",
+            vm.uiState.value.errorFormulario
         )
         // El apiService por defecto no debió usarse porque se intentó resolver con la URL dinámica
         assertEquals(0, fakeApi.llamadasEnviar)

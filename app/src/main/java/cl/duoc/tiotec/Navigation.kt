@@ -136,6 +136,14 @@ fun MainNavigation(
             viewModel.limpiarMensajes()
         }
     }
+    LaunchedEffect(state.errorFormulario, seccionActual) {
+        if (seccionActual == SeccionNavegacion.CUIDADO) {
+            state.errorFormulario?.let { error ->
+                snackbarHostState.showSnackbar(error)
+                viewModel.limpiarMensajes()
+            }
+        }
+    }
 
     NavigationScaffoldConDrawer(
         seccionActual = seccionActual,
