@@ -24,6 +24,10 @@ interface TioTecApiService {
         @Body request: DiagnosticoHardwareRequestDto
     ): DiagnosticoHardwareResponseDto
 
+    /** Response<Unit> porque el backend responde 204 (sin cuerpo). */
+    @DELETE("api/v1/diagnosticos/{id}")
+    suspend fun eliminarDiagnosticoRemoto(@Path("id") id: String): Response<Unit>
+
     // ---------------- Dispositivos: CRUD completo ----------------
 
     @GET("api/v1/dispositivos")

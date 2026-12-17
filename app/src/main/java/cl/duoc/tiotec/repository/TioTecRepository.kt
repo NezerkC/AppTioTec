@@ -119,6 +119,15 @@ class TioTecRepository(
             servicio.obtenerDiagnosticosRemotos().map { it.toDomain() }
         }
 
+    /** DELETE. Un 404 cuenta como éxito: el diagnóstico ya no está en el servidor. */
+    suspend fun eliminarDiagnosticoRemoto(id: String, baseUrl: String? = null): Result<Unit> =
+        ejecutarLlamadaRemota {
+            val respuesta = resolverServicio(baseUrl).eliminarDiagnosticoRemoto(id)
+            if (!respuesta.isSuccessful && respuesta.code() != 404) {
+                throw HttpException(respuesta)
+            }
+        }
+
     // -------------------------------------------------------------------------
     // Dispositivos (RF-02) con persistencia reactiva en Room
     // -------------------------------------------------------------------------

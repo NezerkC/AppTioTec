@@ -773,9 +773,32 @@ class TioTecViewModel(
     }
 
     fun eliminarDiagnosticoEnRoom(id: String) {
-        _uiState.update { it.copy(mensajeExito = "Diagnóstico eliminado de Room") }
+        if (!repository.tieneServidor) {
+            _uiState.update { it.copy(mensajeExito = "Diagnóstico eliminado de Room") }
+            viewModelScope.launch {
+                repository.eliminarDiagnosticoHardware(id)
+            }
+            return
+        }
         viewModelScope.launch {
             repository.eliminarDiagnosticoHardware(id)
+            repository.eliminarDiagnosticoRemoto(id, _uiState.value.urlServidorSpring)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            mensajeExito = "Diagnóstico eliminado de Room y del servidor",
+                            errorFormulario = null
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(
+                            mensajeExito = null,
+                            errorFormulario = "Eliminado del teléfono, pero no del servidor: ${MensajeError.desde(error)}"
+                        )
+                    }
+                }
         }
     }
 
