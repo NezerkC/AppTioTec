@@ -30,7 +30,11 @@ import cl.duoc.tiotec.model.TipoDispositivo
 import cl.duoc.tiotec.model.Usuario
 import cl.duoc.tiotec.model.SoporteAndroid
 import cl.duoc.tiotec.model.VersionAndroid
+import com.google.gson.JsonParseException
+import com.google.gson.JsonSyntaxException
 import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -81,29 +85,39 @@ class TioTecRepository(
         }
     }
 
-    suspend fun enviarDiagnosticoRemoto(
-        registro: DiagnosticoHardwareRegistro,
-        baseUrl: String? = null
-    ): Result<DiagnosticoHardwareRegistro> {
+    private suspend fun <T> ejecutarLlamadaRemota(bloque: suspend () -> T): Result<T> {
         return try {
-            val servicio = resolverServicio(baseUrl)
-            val responseDto = servicio.enviarDiagnosticoRemoto(registro.toRequestDto())
-            diagnosticoDao?.marcarSincronizado(registro.id)
-            Result.success(responseDto.toDomain())
-        } catch (e: Exception) {
+            Result.success(bloque())
+        } catch (e: SocketTimeoutException) {
+            Result.failure(e)
+        } catch (e: IOException) {
+            Result.failure(e)
+        } catch (e: HttpException) {
+            Result.failure(e)
+        } catch (e: JsonSyntaxException) {
+            Result.failure(e)
+        } catch (e: JsonParseException) {
+            Result.failure(e)
+        } catch (e: IllegalArgumentException) {
             Result.failure(e)
         }
     }
 
-    suspend fun obtenerDiagnosticosRemotos(baseUrl: String? = null): Result<List<DiagnosticoHardwareRegistro>> {
-        return try {
-            val servicio = resolverServicio(baseUrl)
-            val responseList = servicio.obtenerDiagnosticosRemotos()
-            Result.success(responseList.map { it.toDomain() })
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    suspend fun enviarDiagnosticoRemoto(
+        registro: DiagnosticoHardwareRegistro,
+        baseUrl: String? = null
+    ): Result<DiagnosticoHardwareRegistro> = ejecutarLlamadaRemota {
+        val servicio = resolverServicio(baseUrl)
+        val responseDto = servicio.enviarDiagnosticoRemoto(registro.toRequestDto())
+        diagnosticoDao?.marcarSincronizado(registro.id)
+        responseDto.toDomain()
     }
+
+    suspend fun obtenerDiagnosticosRemotos(baseUrl: String? = null): Result<List<DiagnosticoHardwareRegistro>> =
+        ejecutarLlamadaRemota {
+            val servicio = resolverServicio(baseUrl)
+            servicio.obtenerDiagnosticosRemotos().map { it.toDomain() }
+        }
 
     // -------------------------------------------------------------------------
     // Dispositivos (RF-02) con persistencia reactiva en Room
@@ -130,14 +144,14 @@ class TioTecRepository(
     // -------------------------------------------------------------------------
 
     suspend fun crearDispositivoRemoto(dispositivo: Dispositivo, baseUrl: String? = null): Result<Unit> =
-        runCatching {
+        ejecutarLlamadaRemota {
             resolverServicio(baseUrl).crearDispositivo(dispositivo.toDto())
             Unit
         }
 
     /** PUT. Si el servidor no lo tiene (404, por ejemplo se creó sin conexión) lo crea con POST. */
     suspend fun actualizarDispositivoRemoto(dispositivo: Dispositivo, baseUrl: String? = null): Result<Unit> =
-        runCatching {
+        ejecutarLlamadaRemota {
             val servicio = resolverServicio(baseUrl)
             try {
                 servicio.actualizarDispositivo(dispositivo.id, dispositivo.toDto())
@@ -149,10 +163,10 @@ class TioTecRepository(
 
     /** DELETE. Un 404 cuenta como éxito: el dispositivo ya no está en el servidor. */
     suspend fun eliminarDispositivoRemoto(id: String, baseUrl: String? = null): Result<Unit> =
-        runCatching {
+        ejecutarLlamadaRemota {
             val respuesta = resolverServicio(baseUrl).eliminarDispositivo(id)
             if (!respuesta.isSuccessful && respuesta.code() != 404) {
-                throw IllegalStateException("El servidor respondió ${respuesta.code()}")
+                throw HttpException(respuesta)
             }
         }
 
@@ -161,7 +175,7 @@ class TioTecRepository(
      * Conserva la foto local (fotoUri) si el dispositivo ya existía en el teléfono.
      */
     suspend fun descargarDispositivosRemotos(baseUrl: String? = null): Result<List<Dispositivo>> =
-        runCatching {
+        ejecutarLlamadaRemota {
             val remotos = resolverServicio(baseUrl).obtenerDispositivos()
             remotos.map { dto ->
                 val fotoLocal = dto.id?.let { dao?.obtenerDispositivoPorId(it)?.fotoUri }
@@ -176,7 +190,7 @@ class TioTecRepository(
     // -------------------------------------------------------------------------
 
     suspend fun consultarSoporteAndroid(): Result<List<VersionAndroid>> =
-        runCatching {
+        ejecutarLlamadaRemota {
             val servicio = endOfLifeService ?: EndOfLifeClient.crearServicio()
             servicio.obtenerCicloDeVidaAndroid().result.releases.map { SoporteAndroid.desdeDto(it) }
         }

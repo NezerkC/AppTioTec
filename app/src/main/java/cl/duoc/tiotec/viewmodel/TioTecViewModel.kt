@@ -2,6 +2,7 @@ package cl.duoc.tiotec.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.tiotec.data.remote.MensajeError
 import cl.duoc.tiotec.model.AccionChecklist
 import cl.duoc.tiotec.model.Dispositivo
 import cl.duoc.tiotec.model.EvaluacionSeguridad
@@ -400,10 +401,11 @@ class TioTecViewModel(
             if (resultado.isSuccess) {
                 it.copy(servidorDispositivosOk = true, estadoServidorDispositivos = mensajeOk)
             } else {
+                val detalle = resultado.exceptionOrNull()?.let { error -> MensajeError.desde(error) }
+                    ?: "Error desconocido"
                 it.copy(
                     servidorDispositivosOk = false,
-                    estadoServidorDispositivos = "Guardado solo en el teléfono: no se pudo conectar con el servidor " +
-                        "(${resultado.exceptionOrNull()?.localizedMessage ?: "error desconocido"})"
+                    estadoServidorDispositivos = "Guardado solo en el teléfono: $detalle"
                 )
             }
         }
@@ -436,7 +438,7 @@ class TioTecViewModel(
                     _uiState.update {
                         it.copy(
                             cargandoSoporteAndroid = false,
-                            errorSoporteAndroid = "No se pudo consultar endoflife.date (${error.localizedMessage ?: "sin conexión"})"
+                            errorSoporteAndroid = "No se pudo consultar endoflife.date: ${MensajeError.desde(error)}"
                         )
                     }
                 }
@@ -805,7 +807,7 @@ class TioTecViewModel(
                     _uiState.update {
                         it.copy(
                             sincronizandoApi = false,
-                            errorFormulario = "Fallo al conectar con Spring Boot (${error.localizedMessage ?: "Verifica que el servidor esté activo"})"
+                            errorFormulario = "No se pudo sincronizar con Spring Boot: ${MensajeError.desde(error)}"
                         )
                     }
                 }
@@ -833,7 +835,7 @@ class TioTecViewModel(
                     _uiState.update {
                         it.copy(
                             sincronizandoApi = false,
-                            errorFormulario = "Error al consultar Spring Boot (${error.localizedMessage})"
+                            errorFormulario = "Error al consultar Spring Boot: ${MensajeError.desde(error)}"
                         )
                     }
                 }
