@@ -171,6 +171,11 @@ cd backend; .\mvnw.cmd test          # tests del microservicio
 - APK entregado: [`entrega/AppTioTec-v1.0-release.apk`](./entrega/).
 - Captura de la verificación de firma: [docs/capturas/apk-firmado.png](./docs/capturas/apk-firmado.png).
 
+#### Firma del APK: decisión académica
+Para este proyecto evaluado se optó por la **Opción 1**: mantener `app/release-tiotec.jks` y el bloque de respaldo en `app/build.gradle.kts` con el objetivo de que el docente y el pipeline CI puedan compilar `.\gradlew assembleRelease` directamente sin solicitar claves externas (si existe un archivo `keystore.properties` local, excluido en `.gitignore`, se prioriza automáticamente sobre el respaldo).
+
+En un repositorio público esta práctica implica que cualquiera con acceso al código podría firmar un APK con esa misma clave; por ello, **en producción real** ni el `.jks` ni las contraseñas se suben a Git: se inyectan como secretos cifrados en CI/CD (por ejemplo GitHub Actions Secrets o un gestor de secretos) y la distribución final se delega a **Google Play App Signing** usando una *upload key* revocable.
+
 ### Pasos originales
 1. **Clonar el repositorio:**
    ```bash
