@@ -342,7 +342,8 @@ private fun HeaderUsuario(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        // weight(1f): the greeting takes the remaining width so the Perfil button keeps its size.
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
                 text = "TíoTec Preventivo",
                 style = MaterialTheme.typography.titleLarge,
