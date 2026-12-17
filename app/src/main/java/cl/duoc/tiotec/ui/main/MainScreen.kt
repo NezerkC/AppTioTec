@@ -48,9 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
 import cl.duoc.tiotec.model.AccionChecklist
 import cl.duoc.tiotec.model.Dispositivo
 import cl.duoc.tiotec.model.EvaluacionSeguridad
@@ -62,38 +59,6 @@ import cl.duoc.tiotec.model.Usuario
 import cl.duoc.tiotec.theme.AppTioTecTheme
 import cl.duoc.tiotec.ui.components.coloresDe
 import cl.duoc.tiotec.viewmodel.TioTecUiState
-import cl.duoc.tiotec.data.local.TioTecDatabase
-import cl.duoc.tiotec.repository.TioTecRepository
-import cl.duoc.tiotec.repository.PreferenciasDataStore
-import cl.duoc.tiotec.viewmodel.TioTecViewModel
-
-@Composable
-fun MainScreen(
-    onItemClick: (NavKey) -> Unit = {},
-    modifier: Modifier = Modifier,
-    viewModel: TioTecViewModel = viewModel {
-        val app = this[androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
-        if (app != null) {
-            val db = TioTecDatabase.getInstance(app)
-            val repo = TioTecRepository(dao = db.tioTecDao())
-            val ds = PreferenciasDataStore(app)
-            TioTecViewModel(repository = repo, preferenciasDataStore = ds)
-        } else {
-            TioTecViewModel()
-        }
-    }
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    MainScreenContent(
-        state = state,
-        onToggleAccion = { id -> viewModel.alternarEstadoAccion(id) },
-        onEvaluarClick = { /* Navegación a evaluación (Guía 10) */ },
-        onChecklistClick = { /* Navegación a checklist (Guía 10) */ },
-        onPerfilClick = { /* Navegación a perfil (Guía 10) */ },
-        modifier = modifier
-    )
-}
 
 @Composable
 internal fun MainScreenContent(
