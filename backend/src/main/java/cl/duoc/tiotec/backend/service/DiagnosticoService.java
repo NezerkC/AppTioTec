@@ -30,6 +30,28 @@ public class DiagnosticoService {
         return repository.save(diagnostico);
     }
 
+    public Diagnostico actualizar(String id, Diagnostico datos) {
+        Diagnostico existente = buscarPorId(id);
+        existente.setFechaRegistro(datos.getFechaRegistro());
+        existente.setTimestampMs(datos.getTimestampMs());
+        existente.setNivelBateria(datos.getNivelBateria());
+        existente.setEstaCargando(datos.isEstaCargando());
+        existente.setTemperaturaBateria(datos.getTemperaturaBateria());
+        existente.setVoltajeBateria(datos.getVoltajeBateria());
+        existente.setSaludBateria(datos.getSaludBateria());
+        existente.setFuenteEnergia(datos.getFuenteEnergia());
+        existente.setAlmacenamientoTotalGb(datos.getAlmacenamientoTotalGb());
+        existente.setAlmacenamientoLibreGb(datos.getAlmacenamientoLibreGb());
+        existente.setPorcentajeAlmacenamientoUsado(datos.getPorcentajeAlmacenamientoUsado());
+        existente.setRamTotalMb(datos.getRamTotalMb());
+        existente.setRamDisponibleMb(datos.getRamDisponibleMb());
+        existente.setTotalSensores(datos.getTotalSensores());
+        existente.setConsumoSensoresMa(datos.getConsumoSensoresMa());
+        existente.setNivelRiesgo(datos.getNivelRiesgo());
+        existente.setRecomendacion(datos.getRecomendacion());
+        return repository.save(existente);
+    }
+
     public void eliminar(String id) {
         if (!repository.existsById(id)) {
             throw new RecursoNoEncontradoException("No existe el diagnóstico con id " + id);
