@@ -2,7 +2,7 @@
 
 [![Android CI](https://github.com/NezerkC/AppTioTec/actions/workflows/android-ci.yml/badge.svg)](https://github.com/NezerkC/AppTioTec/actions/workflows/android-ci.yml)
 [![Auto-Tracker](https://github.com/NezerkC/AppTioTec/actions/workflows/auto-progress-tracker.yml/badge.svg)](https://github.com/NezerkC/AppTioTec/actions/workflows/auto-progress-tracker.yml)
-![Entrega](https://img.shields.io/badge/Entrega-EP4%20Completada%20%7C%20Kover%2088%25-0E8A16?style=flat&logo=github)
+![Entrega](https://img.shields.io/badge/Entrega-EFT%20Completada%20%7C%20Kover%2089%25-0E8A16?style=flat&logo=github)
 
 **Asignatura:** DSY1105 - Desarrollo de Aplicaciones Móviles (Sección 005V)  
 **Institución:** Duoc UC · Escuela de Informática y Telecomunicaciones (Sede Alameda)  
@@ -41,7 +41,8 @@
 * **Microservicio Spring Boot propio** (`backend/`): Spring Boot 4, Spring Data JPA y **H2 persistente en archivo**. CRUD de dispositivos y registro de diagnósticos de hardware, con validación (`@Valid`) y errores 400/404 en JSON.
 * **Integración app ↔ microservicio (CRUD completo):** crear, listar, **editar** y eliminar dispositivos desde *Perfil*. Cada operación se guarda en **Room** y en el **microservicio** mediante **Retrofit**. Al abrir la app se descargan los dispositivos del servidor. Si el servidor no responde, el dato queda en el teléfono y la pantalla lo informa.
 * **API externa con Retrofit (endoflife.date):** muestra qué versiones de Android siguen recibiendo actualizaciones de seguridad e indica en cada dispositivo si su versión tiene soporte. Usa un cliente Retrofit separado y es de solo lectura: no escribe en Room ni en el microservicio.
-* **Pruebas unitarias:** 71 tests en la app (JUnit 4 + corrutinas + fakes) con **88% de cobertura de líneas de la lógica** medida con **Kover**, y 23 tests en el backend (JUnit 5, Mockito y MockMvc).
+* **Pruebas unitarias:** **99 tests en la app** (JUnit 4 + corrutinas + fakes) con **89% de cobertura de líneas de la lógica** medida con **Kover**, y **28 tests en el backend** (JUnit 5, Mockito y MockMvc).
+* **Mejoras de cierre EFT:** manejo de excepciones específicas con mensajes claros (`MensajeError`), CRUD completo (`GET/POST/PUT/DELETE`) en diagnósticos tanto en Spring Boot como en la app, paleta MD3 propia TíoTec con `dynamicColor = false` y verificación de contraste WCAG 2.1 AA, y automatización en GitHub Projects (`auto-progress-tracker.yml` + `progreso.ps1`).
 * **APK release firmado** con `app/release-tiotec.jks` (alias `tiotec_release`). Copia en [`entrega/`](./entrega/).
 
 ---
@@ -198,5 +199,8 @@ cd backend; .\mvnw.cmd test          # tests del microservicio
 | 📄 **[`01-Caso-Oficial-TioTec.md`](./docs/01-Caso-Oficial-TioTec.md)** | Enunciado íntegro del caso *TíoTec Preventivo* (MCmovil SpA) y contexto del problema. |
 | 📋 **[`02-Requerimientos-y-Reglas-Negocio.md`](./docs/02-Requerimientos-y-Reglas-Negocio.md)** | Especificación de Requerimientos Funcionales (`RF-01` a `RF-06`), Reglas de Negocio (`RN-01` a `RN-04`) y diagramas. |
 | 🛠️ **[`03-Guia-Companero-MVVM-y-Defensa.md`](./docs/03-Guia-Companero-MVVM-y-Defensa.md)** | Guía paso a paso para clonar y abrir en Android Studio, explicación de capas MVVM y **preguntas/respuestas para la defensa oral**. |
-| 📌 **[`04-Planificacion-GitHub-Projects-y-CI.md`](./docs/04-Planificacion-GitHub-Projects-y-CI.md)** | Automatización del tablero en **GitHub Projects** y pipeline **Android CI/CD** (`.github/workflows/`). |
+| 📌 **[`04-Planificacion-GitHub-Projects-y-CI.md`](./docs/04-Planificacion-GitHub-Projects-y-CI.md)** | Automatización del tablero en **GitHub Projects** (en reemplazo de Trello) y pipeline **Android CI/CD** (`.github/workflows/`). |
+| 🔋 **[`05-Implementacion-Cuidado-Tecnologico-APIs-Nativas.md`](./docs/05-Implementacion-Cuidado-Tecnologico-APIs-Nativas.md)** | Implementación de Cuidado Tecnológico, telemetría de hardware, sensores y Bienestar Digital. |
 | 📚 **[`06-Guia-Estudio-EP4-EP5.md`](./docs/06-Guia-Estudio-EP4-EP5.md)** | Microservicio, integración, API externa, tests, firma del APK, modificación en vivo y preguntas de la defensa. |
+| 🎯 **[`07-Guia-Defensa-EFT.md`](./docs/07-Guia-Defensa-EFT.md)** | Guía de defensa final EFT alineada a rúbrica, guion de demo en vivo y preguntas frecuentes. |
+| 🗂️ **[`08-Backlog-Del-Proyecto.md`](./docs/08-Backlog-Del-Proyecto.md)** | Resumen completo de Issues, Pull Requests y entregables desde Unidad 2 hasta cierre EFT. |
