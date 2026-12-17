@@ -183,7 +183,8 @@ object TelemetriaSistemaHelper {
     }
 
     /**
-     * Proporciona la estructura legacy de TelemetriaSistema para compatibilidad hacia atrás.
+     * Proporciona el snapshot completo de telemetría del dispositivo (RAM, flujo energético,
+     * estado térmico, almacenamiento, sensores y nivel de riesgo).
      */
     fun obtenerTelemetria(context: Context): TelemetriaSistema {
         val bateria = obtenerBateria(context)
@@ -192,10 +193,46 @@ object TelemetriaSistemaHelper {
         val sensores = obtenerSensores(context)
         val nivelRiesgo = evaluarNivelRiesgo(bateria, ram, almacenamiento)
 
+        val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val corrienteInstantaneaMa = if (batteryManager != null) {
+            val currentNow = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+            if (currentNow == Int.MIN_VALUE) 0 else currentNow / 1000
+        } else {
+            if (bateria.estaCargando) 500 else -250
+        }
+        val corrientePromedioMa = if (batteryManager != null) {
+            val currentAvg = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE)
+            if (currentAvg == Int.MIN_VALUE) 0 else currentAvg / 1000
+        } else {
+            if (bateria.estaCargando) 450 else -220
+        }
+
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val estadoTermicoCodigo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && powerManager != null) {
+            powerManager.currentThermalStatus
+        } else {
+            0
+        }
+        val alertaThrottling = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            estadoTermicoCodigo >= PowerManager.THERMAL_STATUS_MODERATE
+        } else {
+            false
+        }
+        val estadoTermicoEtiqueta = mapearEstadoTermico(estadoTermicoCodigo)
+        val modoAhorroEnergia = powerManager?.isPowerSaveMode == true
+        val modeloDispositivo = "${Build.MANUFACTURER} ${Build.MODEL}".trim().ifBlank { "Android Device" }
+        val versionAndroid = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
+
         val estadoGlobal = EstadoGlobalHardware(
             ramTotalMb = ram.totalMb,
             ramDisponibleMb = ram.disponibleMb,
             memoriaBajaSistema = ram.memoriaBajaSistema,
+            modeloDispositivo = modeloDispositivo,
+            versionAndroid = versionAndroid,
+            modoAhorroEnergia = modoAhorroEnergia,
+            estadoTermicoCodigo = estadoTermicoCodigo,
+            estadoTermicoEtiqueta = estadoTermicoEtiqueta,
+            alertaThrottling = alertaThrottling,
             almacenamientoTotalGb = almacenamiento.totalGb,
             almacenamientoLibreGb = almacenamiento.libreGb,
             porcentajeAlmacenamientoUsado = almacenamiento.porcentajeUsado
@@ -203,6 +240,8 @@ object TelemetriaSistemaHelper {
 
         val flujo = FlujoEnergeticoDispositivo(
             nivelBateria = bateria.nivelPorcentaje,
+            corrienteInstantaneaMa = corrienteInstantaneaMa,
+            corrientePromedioMa = corrientePromedioMa,
             voltajeMv = bateria.voltajeMv,
             temperaturaCelsius = bateria.temperaturaCelsius,
             estaCargando = bateria.estaCargando,
@@ -216,6 +255,21 @@ object TelemetriaSistemaHelper {
             inventarioHardware = InventarioHardware(sensores = sensores.sensores),
             timestampMs = System.currentTimeMillis()
         )
+    }
+
+    private fun mapearEstadoTermico(codigo: Int): String = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        when (codigo) {
+            PowerManager.THERMAL_STATUS_NONE -> "Normal (Sin estrés térmico)"
+            PowerManager.THERMAL_STATUS_LIGHT -> "Leve (Calentamiento ligero)"
+            PowerManager.THERMAL_STATUS_MODERATE -> "Moderado (Posible throttling)"
+            PowerManager.THERMAL_STATUS_SEVERE -> "Severo (Throttling activo)"
+            PowerManager.THERMAL_STATUS_CRITICAL -> "Crítico (Reducción de rendimiento)"
+            PowerManager.THERMAL_STATUS_EMERGENCY -> "Emergencia térmica"
+            PowerManager.THERMAL_STATUS_SHUTDOWN -> "Apagado térmico inminente"
+            else -> "Estado térmico ($codigo)"
+        }
+    } else {
+        "Normal (Sin estrés térmico)"
     }
 
     private fun mapearTipoSensor(type: Int): String = when (type) {

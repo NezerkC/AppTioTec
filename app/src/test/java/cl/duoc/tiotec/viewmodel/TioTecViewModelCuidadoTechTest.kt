@@ -1,9 +1,16 @@
 package cl.duoc.tiotec.viewmodel
 
+import cl.duoc.tiotec.model.AlmacenamientoInfo
 import cl.duoc.tiotec.model.AppUsoInfo
+import cl.duoc.tiotec.model.BateriaInfo
 import cl.duoc.tiotec.model.DiagnosticoHardware
+import cl.duoc.tiotec.model.DiagnosticoSistema
+import cl.duoc.tiotec.model.EstadoGlobalHardware
+import cl.duoc.tiotec.model.FlujoEnergeticoDispositivo
 import cl.duoc.tiotec.model.MetricasBienestarDigital
 import cl.duoc.tiotec.model.NivelRiesgo
+import cl.duoc.tiotec.model.RamInfo
+import cl.duoc.tiotec.model.TelemetriaSistema
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -95,5 +102,72 @@ class TioTecViewModelCuidadoTechTest {
 
         vm.onUrlServidorSpringChange("http://192.168.3.150:8080/")
         assertEquals("http://192.168.3.150:8080/", vm.uiState.value.urlServidorSpring)
+    }
+
+    @Test
+    fun aplicarLecturaHardware_actualizaTelemetriaSistemaEHistoriales() {
+        val vm = TioTecViewModel()
+        val hardware = DiagnosticoHardware(
+            nivelBateria = 68,
+            temperaturaBateria = 36.5f,
+            almacenamientoTotalGb = 128.0,
+            almacenamientoLibreGb = 32.0,
+            porcentajeAlmacenamientoUsado = 75,
+            nivelRiesgo = NivelRiesgo.MEDIO
+        )
+        val diagnostico = DiagnosticoSistema(
+            timestampMs = 1700000001000L,
+            fechaFormateada = "17/12/2026 10:00:00",
+            bateria = BateriaInfo(nivelPorcentaje = 68, temperaturaCelsius = 36.5f, voltajeMv = 4000),
+            ram = RamInfo(totalMb = 8000L, disponibleMb = 2000L),
+            almacenamiento = AlmacenamientoInfo(totalGb = 128.0, libreGb = 32.0),
+            nivelRiesgo = NivelRiesgo.MEDIO
+        )
+        val telemetria = TelemetriaSistema(
+            estadoGlobal = EstadoGlobalHardware(
+                ramTotalMb = 8000L,
+                ramDisponibleMb = 2000L,
+                estadoTermicoCodigo = 2,
+                estadoTermicoEtiqueta = "Moderado (Posible throttling)",
+                alertaThrottling = true,
+                almacenamientoTotalGb = 128.0,
+                almacenamientoLibreGb = 32.0,
+                porcentajeAlmacenamientoUsado = 75
+            ),
+            flujoEnergetico = FlujoEnergeticoDispositivo(
+                nivelBateria = 68,
+                corrienteInstantaneaMa = -900,
+                corrientePromedioMa = -750,
+                voltajeMv = 4000,
+                temperaturaCelsius = 36.5f,
+                estaCargando = false
+            ),
+            nivelRiesgo = NivelRiesgo.MEDIO,
+            timestampMs = 1700000001000L
+        )
+        val bienestar = MetricasBienestarDigital(
+            permisoConcedido = true,
+            tiempoTotalPantallaMinutos = 140
+        )
+
+        vm.aplicarLecturaHardware(
+            hardware = hardware,
+            diagnostico = diagnostico,
+            telemetria = telemetria,
+            bienestar = bienestar
+        )
+
+        val state = vm.uiState.value
+        assertEquals(75, state.telemetriaSistema.estadoGlobal.porcentajeRamUsado)
+        assertEquals(3.6, state.telemetriaSistema.flujoEnergetico.potenciaWatts, 0.01)
+        assertTrue(state.telemetriaSistema.estadoGlobal.alertaThrottling)
+        assertEquals("Moderado (Posible throttling)", state.telemetriaSistema.estadoGlobal.estadoTermicoEtiqueta)
+        assertEquals(hardware, state.diagnosticoHardware)
+        assertEquals(diagnostico, state.diagnosticoSistema)
+        assertEquals(bienestar, state.metricasBienestar)
+        assertEquals(listOf(75f), state.historialRamPorcentaje)
+        assertEquals(listOf(75f), state.historialAlmacenamientoPorcentaje)
+        assertEquals(listOf(3.6f), state.historialPotenciaWatts)
+        assertEquals(null, state.mensajeExito)
     }
 }
