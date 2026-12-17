@@ -69,10 +69,6 @@ class TioTecRepository(
         diagnosticoDao?.eliminarDiagnosticoPorId(id)
     }
 
-    suspend fun marcarDiagnosticoSincronizado(id: String) {
-        diagnosticoDao?.marcarSincronizado(id)
-    }
-
     private fun resolverServicio(baseUrl: String?): TioTecApiService {
         val urlLimpia = baseUrl?.trim()
         if (apiService != null && (urlLimpia.isNullOrEmpty() || urlLimpia == RetrofitClient.BASE_URL_DEFECTO)) {
@@ -212,10 +208,6 @@ class TioTecRepository(
         return dao?.obtenerChecklist()?.map { lista ->
             lista.map { it.toDomain() }
         }
-    }
-
-    suspend fun guardarAccion(accion: AccionChecklist) {
-        dao?.insertarAccion(AccionChecklistEntity.fromDomain(accion))
     }
 
     suspend fun guardarAcciones(acciones: List<AccionChecklist>) {

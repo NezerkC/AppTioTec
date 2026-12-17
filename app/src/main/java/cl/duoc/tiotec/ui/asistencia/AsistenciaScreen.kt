@@ -38,6 +38,7 @@ import cl.duoc.tiotec.model.CategoriaSeguridad
 import cl.duoc.tiotec.model.EstadoAsistencia
 import cl.duoc.tiotec.model.SolicitudAsistencia
 import cl.duoc.tiotec.ui.components.CampoTextoValidado
+import cl.duoc.tiotec.validation.ValidadorFormularios
 import cl.duoc.tiotec.viewmodel.TioTecUiState
 
 @Composable
@@ -138,7 +139,7 @@ fun AsistenciaScreen(
                     CampoTextoValidado(
                         valor = state.descripcionAsistenciaInput,
                         onValorChange = onDescripcionChange,
-                        etiqueta = "Descripción (mín. 10 caracteres)",
+                        etiqueta = "Descripción (mín. ${ValidadorFormularios.MIN_CARACTERES_DESCRIPCION_ASISTENCIA} caracteres)",
                         icono = Icons.Default.Info,
                         error = state.errorDescripcionAsistencia
                     )
@@ -146,7 +147,7 @@ fun AsistenciaScreen(
                     Button(
                         onClick = onEnviarSolicitud,
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = state.descripcionAsistenciaInput.trim().length >= 10,
+                        enabled = state.descripcionAsistenciaInput.trim().length >= ValidadorFormularios.MIN_CARACTERES_DESCRIPCION_ASISTENCIA,
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text("Enviar Solicitud")

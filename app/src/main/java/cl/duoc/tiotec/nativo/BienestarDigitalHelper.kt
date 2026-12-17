@@ -4,11 +4,9 @@ import android.app.AppOpsManager
 import android.app.usage.UsageStats
 import android.app.usage.UsageStatsManager
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
-import android.provider.Settings
 import cl.duoc.tiotec.model.AppUsoInfo
 import cl.duoc.tiotec.model.MetricasBienestarDigital
 import cl.duoc.tiotec.model.NivelRiesgo
@@ -43,14 +41,6 @@ object BienestarDigitalHelper {
         }
         return mode == AppOpsManager.MODE_ALLOWED
     }
-
-    /**
-     * Genera el Intent del sistema para abrir la pantalla de ajustes de acceso a datos de uso.
-     */
-    fun crearIntentAjustesUso(): Intent =
-        Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
 
     /**
      * Consulta las estadísticas de uso de las últimas 24 horas y calcula el tiempo en pantalla.
