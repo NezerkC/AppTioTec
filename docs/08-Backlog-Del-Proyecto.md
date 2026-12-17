@@ -48,3 +48,17 @@ Resumen completo de trazabilidad del proyecto en **GitHub Issues**, **Pull Reque
 | **#42** (`EFT-07`, PR #47) | Paleta propia de marca TíoTec MD3 (`dynamicColor = false`) y contraste WCAG AA | Finalizado | `@NezerkC` | `theme/Color.kt`, `theme/Theme.kt`, `ColoresRiesgo.kt`, `ColoresRiesgoContrasteTest.kt` |
 | **#41** (`EFT-06`, PR #48) | Actualizar GitHub Projects Autopilot (`auto-progress-tracker.yml`, `progreso.ps1`, docs) | Finalizado | `@NezerkC` | `.github/workflows/auto-progress-tracker.yml`, `progreso.ps1`, `docs/04-Planificacion-GitHub-Projects-y-CI.md` |
 | **#43** (`EFT-08`, PR #48) | Limpieza de código muerto, guía de defensa EFT, backlog y APK release actualizado | Finalizado | `@NezerkC` | `CamaraLauncher.kt`, `docs/07-Guia-Defensa-EFT.md`, `docs/08-Backlog-Del-Proyecto.md`, `README.md`, `entrega/AppTioTec-v1.0-release.apk` |
+
+---
+
+## 4. Fase Pulido Final EFT — Telemetría Real, Room v3, Limpieza y APK Final (Issues #49–#55, PRs #56–#59)
+
+| Issue / PR | Título | Estado | Responsable | Evidencia / Archivos clave |
+| :--- | :--- | :--- | :--- | :--- |
+| **#49** (`EFT-09`, PR #56) | Telemetría real del dispositivo en Inicio | Finalizado | `@NezerkC` | `TelemetriaSistemaHelper.kt` (`obtenerTelemetria`), `TioTecViewModel.kt`, `Navigation.kt` (`MainNavigation`), `TioTecViewModelCuidadoTechTest.kt` |
+| **#50** (`EFT-10`, PR #56) | Semáforo de Inicio con paleta unificada WCAG 2.1 AA | Finalizado | `@NezerkC` | `MainScreen.kt` (`coloresDe(nivel)`), `ColoresRiesgoContrasteTest.kt` |
+| **#53** (`EFT-13`, PR #57) | Monitoreo en vivo conectado en *Cuidado Tech* y limpieza de campos sin fuente | Finalizado | `@NezerkC` | `CuidadoTechScreen.kt` (`TarjetaMonitoreoEnVivo`, refresco cada 5 s), `TioTecViewModel.kt`, `TioTecViewModelCuidadoTechTest.kt` |
+| **#54** (`EFT-14`, PR #57) | Persistencia de respuestas del cuestionario en Room v3 | Finalizado | `@NezerkC` | `EvaluacionEntity.kt` (`respuestasSerializadas`), `TioTecDatabase.kt` (`MIGRATION_2_3`), `EvaluacionEntityTest.kt`, `RoomSinDatosFantasmaTest.kt` |
+| **#52** (`EFT-12`, PR #58) | Documentación de firma del APK como decisión académica | Finalizado | `@NezerkC` | `README.md`, `docs/07-Guia-Defensa-EFT.md` |
+| **#55** (`EFT-15`, PR #58) | Limpieza de código y archivos sin uso | Finalizado | `@NezerkC` | Eliminación de `NavigationKeys.kt`, Navigation3, `MainScreen()`, `CamaraLauncher.kt`, `backup_rules.xml`, `.idea/`; añadido `app/proguard-rules.pro` |
+| **#51** (`EFT-11`, PR #59) | Regeneración y verificación de firma del APK release final | Finalizado | `@NezerkC` | `entrega/AppTioTec-v1.0-release.apk`, `docs/08-Backlog-Del-Proyecto.md` |
