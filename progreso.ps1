@@ -29,7 +29,18 @@ $themePath = Join-Path $srcDir "theme\Theme.kt"
 $camaraLauncherPath = Join-Path $uiDir "components\CamaraLauncher.kt"
 $diagControllerPath = Join-Path $backendDir "controller\DiagnosticoController.java"
 $diagServicePath = Join-Path $backendDir "service\DiagnosticoService.java"
+$mainScreenPath = Join-Path $uiDir "main\MainScreen.kt"
+$cuidadoScreenPath = Join-Path $uiDir "cuidado\CuidadoTechScreen.kt"
+$asistenciaScreenPath = Join-Path $uiDir "asistencia\AsistenciaScreen.kt"
+$evalEntityPath = Join-Path $srcDir "data\local\EvaluacionEntity.kt"
+$dbPath = Join-Path $srcDir "data\local\TioTecDatabase.kt"
+$backlogPath = Join-Path $docsDir "08-Backlog-Del-Proyecto.md"
+$apkPath = Join-Path $PSScriptRoot "entrega\AppTioTec-v1.0-release.apk"
+$navKeysPath = Join-Path $srcDir "NavigationKeys.kt"
+$backupRulesPath = Join-Path $PSScriptRoot "app\src\main\res\xml\backup_rules.xml"
+$proguardPath = Join-Path $PSScriptRoot "app\proguard-rules.pro"
 
+$navCode = if (Test-Path $navFile) { Get-Content $navFile -Raw -Encoding UTF8 } else { "" }
 $repoCode = if (Test-Path $repoPath) { Get-Content $repoPath -Raw -Encoding UTF8 } else { "" }
 $vmCode = if (Test-Path $vmPath) { Get-Content $vmPath -Raw -Encoding UTF8 } else { "" }
 $apiCode = if (Test-Path $apiPath) { Get-Content $apiPath -Raw -Encoding UTF8 } else { "" }
@@ -38,6 +49,12 @@ $themeCode = if (Test-Path $themePath) { Get-Content $themePath -Raw -Encoding U
 $camaraLauncherCode = if (Test-Path $camaraLauncherPath) { Get-Content $camaraLauncherPath -Raw -Encoding UTF8 } else { "" }
 $diagControllerCode = if (Test-Path $diagControllerPath) { Get-Content $diagControllerPath -Raw -Encoding UTF8 } else { "" }
 $diagServiceCode = if (Test-Path $diagServicePath) { Get-Content $diagServicePath -Raw -Encoding UTF8 } else { "" }
+$mainScreenCode = if (Test-Path $mainScreenPath) { Get-Content $mainScreenPath -Raw -Encoding UTF8 } else { "" }
+$cuidadoScreenCode = if (Test-Path $cuidadoScreenPath) { Get-Content $cuidadoScreenPath -Raw -Encoding UTF8 } else { "" }
+$asistenciaScreenCode = if (Test-Path $asistenciaScreenPath) { Get-Content $asistenciaScreenPath -Raw -Encoding UTF8 } else { "" }
+$evalEntityCode = if (Test-Path $evalEntityPath) { Get-Content $evalEntityPath -Raw -Encoding UTF8 } else { "" }
+$dbCode = if (Test-Path $dbPath) { Get-Content $dbPath -Raw -Encoding UTF8 } else { "" }
+$backlogCode = if (Test-Path $backlogPath) { Get-Content $backlogPath -Raw -Encoding UTF8 } else { "" }
 
 $mensajeErrorPath = Join-Path $srcDir "data\remote\MensajeError.kt"
 $contrasteTestPath = Join-Path $PSScriptRoot "app\src\test\java\cl\duoc\tiotec\ui\components\ColoresRiesgoContrasteTest.kt"
@@ -136,8 +153,50 @@ $tasks = @(
     @{
         Id = "EFT-08 (Issue #43)"
         Title = "Limpieza de codigo muerto, guia de defensa EFT y backlog"
-        Done = (-not $camaraLauncherCode.Contains("rememberLauncherForActivityResult")) -and (Test-Path "$docsDir\07-Guia-Defensa-EFT.md") -and (Test-Path "$docsDir\08-Backlog-Del-Proyecto.md")
+        Done = ((-not (Test-Path $camaraLauncherPath)) -or (-not $camaraLauncherCode.Contains("rememberLauncherForActivityResult"))) -and (Test-Path "$docsDir\07-Guia-Defensa-EFT.md") -and (Test-Path "$docsDir\08-Backlog-Del-Proyecto.md")
         Guide = "Eliminar launcher sin uso en CamaraLauncher.kt y crear 07-Guia-Defensa-EFT.md y 08-Backlog-Del-Proyecto.md."
+    },
+    @{
+        Id = "EFT-09 (Issue #49)"
+        Title = "Telemetria real en Inicio al arrancar la app"
+        Done = $vmCode.Contains("telemetriaSistema =") -and $navCode.Contains("cargarCuidadoTecnologico(")
+        Guide = "Actualizar telemetriaSistema en TioTecViewModel.kt y llamar cargarCuidadoTecnologico(context) desde Navigation.kt."
+    },
+    @{
+        Id = "EFT-10 (Issue #50)"
+        Title = "Unificar colores del semaforo de Inicio con WCAG AA"
+        Done = $mainScreenCode.Contains("coloresDe(") -and (-not $mainScreenCode.Contains("Color(0xFFE65100)"))
+        Guide = "Usar coloresDe(nivel) en SemaforoRiesgoCard dentro de MainScreen.kt sin colores escritos a mano."
+    },
+    @{
+        Id = "EFT-11 (Issue #51)"
+        Title = "Regenerar APK release firmado final y actualizar backlog"
+        Done = (Test-Path $apkPath) -and $backlogCode.Contains("EFT-11")
+        Guide = "Regenerar entrega/AppTioTec-v1.0-release.apk tras cerrar cambios EFT y documentar EFT-11 en docs/08-Backlog-Del-Proyecto.md."
+    },
+    @{
+        Id = "EFT-12 (Issue #52)"
+        Title = "Documentar decision academica de firma APK"
+        Done = $readmeCode.Contains("Firma del APK: decisi$([char]0x00F3)n acad$([char]0x00E9)mica")
+        Guide = "Agregar subseccion 'Firma del APK: decision academica' en README.md y FAQ en docs/07-Guia-Defensa-EFT.md."
+    },
+    @{
+        Id = "EFT-13 (Issue #53)"
+        Title = "Conectar monitoreo en vivo y limpiar campos huerfanos"
+        Done = $cuidadoScreenCode.Contains("TarjetaMonitoreoEnVivo") -and $cuidadoScreenCode.Contains("onAlternarEnVivo") -and $cuidadoScreenCode.Contains("onRefrescarEnVivo") -and (-not $vmCode.Contains("historialRedBajadaKbps"))
+        Guide = "Agregar TarjetaMonitoreoEnVivo en CuidadoTechScreen.kt y quitar campos sin uso en TioTecViewModel.kt."
+    },
+    @{
+        Id = "EFT-14 (Issue #54)"
+        Title = "Guardar respuestas de evaluaciones en Room v3"
+        Done = $evalEntityCode.Contains("respuestasSerializadas") -and $dbCode.Contains("MIGRATION_2_3")
+        Guide = "Agregar respuestasSerializadas en EvaluacionEntity.kt y MIGRATION_2_3 en TioTecDatabase.kt."
+    },
+    @{
+        Id = "EFT-15 (Issue #55)"
+        Title = "Limpieza integral de codigo y archivos sin uso"
+        Done = (-not (Test-Path $navKeysPath)) -and (-not (Test-Path $camaraLauncherPath)) -and (-not (Test-Path $backupRulesPath)) -and (Test-Path $proguardPath) -and $asistenciaScreenCode.Contains("MIN_CARACTERES_DESCRIPCION_ASISTENCIA")
+        Guide = "Eliminar NavigationKeys.kt, CamaraLauncher.kt y backup_rules.xml, agregar app/proguard-rules.pro y usar MIN_CARACTERES_DESCRIPCION_ASISTENCIA."
     }
 )
 

@@ -63,12 +63,20 @@ jobs:
 
             const buildGradle = readSafe('app/build.gradle.kts');
             const readmeCode = readSafe('README.md');
+            const navCode = readSafe(`${srcDir}/Navigation.kt`);
             const repoCode = readSafe(`${srcDir}/repository/TioTecRepository.kt`);
             const vmCode = readSafe(`${srcDir}/viewmodel/TioTecViewModel.kt`);
             const apiCode = readSafe(`${srcDir}/data/remote/TioTecApiService.kt`);
             const colorCode = readSafe(`${srcDir}/theme/Color.kt`);
             const themeCode = readSafe(`${srcDir}/theme/Theme.kt`);
-            const camaraLauncherCode = readSafe(`${srcDir}/ui/components/CamaraLauncher.kt`);
+            const camaraLauncherPath = `${srcDir}/ui/components/CamaraLauncher.kt`;
+            const camaraLauncherCode = readSafe(camaraLauncherPath);
+            const mainScreenCode = readSafe(`${srcDir}/ui/main/MainScreen.kt`);
+            const cuidadoScreenCode = readSafe(`${srcDir}/ui/cuidado/CuidadoTechScreen.kt`);
+            const asistenciaScreenCode = readSafe(`${srcDir}/ui/asistencia/AsistenciaScreen.kt`);
+            const evalEntityCode = readSafe(`${srcDir}/data/local/EvaluacionEntity.kt`);
+            const dbCode = readSafe(`${srcDir}/data/local/TioTecDatabase.kt`);
+            const backlogCode = readSafe('docs/08-Backlog-Del-Proyecto.md');
             const diagControllerCode = readSafe(`${backendDir}/controller/DiagnosticoController.java`);
             const diagServiceCode = readSafe(`${backendDir}/service/DiagnosticoService.java`);
 
@@ -167,8 +175,50 @@ jobs:
               {
                 key: '[EFT-08',
                 name: 'Limpieza de código muerto, guía de defensa EFT y backlog',
-                isDone: !camaraLauncherCode.includes('rememberLauncherForActivityResult') && fs.existsSync('docs/07-Guia-Defensa-EFT.md') && fs.existsSync('docs/08-Backlog-Del-Proyecto.md'),
+                isDone: (!fs.existsSync(camaraLauncherPath) || !camaraLauncherCode.includes('rememberLauncherForActivityResult')) && fs.existsSync('docs/07-Guia-Defensa-EFT.md') && fs.existsSync('docs/08-Backlog-Del-Proyecto.md'),
                 coachTip: 'Limpiar launcher sin uso en `CamaraLauncher.kt` y crear `docs/07-Guia-Defensa-EFT.md` y `docs/08-Backlog-Del-Proyecto.md`.'
+              },
+              {
+                key: '[EFT-09',
+                name: 'Telemetría real en Inicio al arrancar la app',
+                isDone: vmCode.includes('telemetriaSistema =') && navCode.includes('cargarCuidadoTecnologico('),
+                coachTip: 'Actualizar `telemetriaSistema` en `TioTecViewModel.kt` y llamar `cargarCuidadoTecnologico(context)` desde `Navigation.kt`.'
+              },
+              {
+                key: '[EFT-10',
+                name: 'Unificar colores del semáforo de Inicio con WCAG AA',
+                isDone: mainScreenCode.includes('coloresDe(') && !mainScreenCode.includes('Color(0xFFE65100)'),
+                coachTip: 'Usar `coloresDe(nivel)` en `SemaforoRiesgoCard` dentro de `MainScreen.kt` sin colores escritos a mano.'
+              },
+              {
+                key: '[EFT-11',
+                name: 'Regenerar APK release firmado final y actualizar backlog',
+                isDone: fs.existsSync('entrega/AppTioTec-v1.0-release.apk') && backlogCode.includes('EFT-11'),
+                coachTip: 'Regenerar `entrega/AppTioTec-v1.0-release.apk` tras cerrar cambios EFT y documentar `EFT-11` en `docs/08-Backlog-Del-Proyecto.md`.'
+              },
+              {
+                key: '[EFT-12',
+                name: 'Documentar decisión académica de firma APK',
+                isDone: readmeCode.includes('Firma del APK: decisión académica'),
+                coachTip: 'Agregar subsección `Firma del APK: decisión académica` en `README.md` y FAQ en `docs/07-Guia-Defensa-EFT.md`.'
+              },
+              {
+                key: '[EFT-13',
+                name: 'Conectar monitoreo en vivo y limpiar campos huérfanos',
+                isDone: cuidadoScreenCode.includes('TarjetaMonitoreoEnVivo') && cuidadoScreenCode.includes('onAlternarEnVivo') && cuidadoScreenCode.includes('onRefrescarEnVivo') && !vmCode.includes('historialRedBajadaKbps'),
+                coachTip: 'Agregar `TarjetaMonitoreoEnVivo` en `CuidadoTechScreen.kt` y quitar campos sin uso en `TioTecViewModel.kt`.'
+              },
+              {
+                key: '[EFT-14',
+                name: 'Guardar respuestas de evaluaciones en Room v3',
+                isDone: evalEntityCode.includes('respuestasSerializadas') && dbCode.includes('MIGRATION_2_3'),
+                coachTip: 'Agregar `respuestasSerializadas` en `EvaluacionEntity.kt` y `MIGRATION_2_3` en `TioTecDatabase.kt`.'
+              },
+              {
+                key: '[EFT-15',
+                name: 'Limpieza integral de código y archivos sin uso',
+                isDone: !fs.existsSync(`${srcDir}/NavigationKeys.kt`) && !fs.existsSync(camaraLauncherPath) && !fs.existsSync('app/src/main/res/xml/backup_rules.xml') && fs.existsSync('app/proguard-rules.pro') && asistenciaScreenCode.includes('MIN_CARACTERES_DESCRIPCION_ASISTENCIA'),
+                coachTip: 'Eliminar `NavigationKeys.kt`, `CamaraLauncher.kt` y `backup_rules.xml`, agregar `app/proguard-rules.pro` y usar `MIN_CARACTERES_DESCRIPCION_ASISTENCIA`.'
               }
             ];
 
