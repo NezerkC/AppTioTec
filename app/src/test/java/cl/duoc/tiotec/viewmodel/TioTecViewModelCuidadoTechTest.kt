@@ -170,4 +170,52 @@ class TioTecViewModelCuidadoTechTest {
         assertEquals(listOf(3.6f), state.historialPotenciaWatts)
         assertEquals(null, state.mensajeExito)
     }
+
+    @Test
+    fun alternarMonitoreoEnVivo_cambiaEstadoCorrectamente() {
+        val vm = TioTecViewModel()
+        assertTrue(vm.uiState.value.monitoreoEnVivoActivo)
+
+        vm.alternarMonitoreoEnVivo()
+        assertFalse(vm.uiState.value.monitoreoEnVivoActivo)
+
+        vm.alternarMonitoreoEnVivo()
+        assertTrue(vm.uiState.value.monitoreoEnVivoActivo)
+    }
+
+    @Test
+    fun aplicarLecturaHardware_respetaLimiteDe24MuestrasEnHistoriales() {
+        val vm = TioTecViewModel()
+        val hardware = DiagnosticoHardware()
+
+        repeat(30) { idx ->
+            val porcentaje = 40 + (idx % 50)
+            val diagnostico = DiagnosticoSistema(
+                ram = RamInfo(totalMb = 1000L, disponibleMb = (1000L - porcentaje * 10L)),
+                almacenamiento = AlmacenamientoInfo(totalGb = 100.0, libreGb = (100 - porcentaje).toDouble())
+            )
+            val telemetria = TelemetriaSistema(
+                flujoEnergetico = FlujoEnergeticoDispositivo(
+                    corrienteInstantaneaMa = -((idx + 1) * 100),
+                    voltajeMv = 4000
+                )
+            )
+            vm.aplicarLecturaHardware(
+                hardware = hardware,
+                diagnostico = diagnostico,
+                telemetria = telemetria
+            )
+        }
+
+        val state = vm.uiState.value
+        assertEquals(24, state.historialRamPorcentaje.size)
+        assertEquals(24, state.historialAlmacenamientoPorcentaje.size)
+        assertEquals(24, state.historialPotenciaWatts.size)
+        // Las primeras 6 muestras (indices 0..5) deben haberse descartado; la primera restante es idx = 6
+        assertEquals(46f, state.historialRamPorcentaje.first(), 0.01f)
+        assertEquals(46f, state.historialAlmacenamientoPorcentaje.first(), 0.01f)
+        // idx = 6 -> -700 mA * 4000 mV = 2.8 W; idx = 29 -> -3000 mA * 4000 mV = 12.0 W
+        assertEquals(2.8f, state.historialPotenciaWatts.first(), 0.01f)
+        assertEquals(12.0f, state.historialPotenciaWatts.last(), 0.01f)
+    }
 }

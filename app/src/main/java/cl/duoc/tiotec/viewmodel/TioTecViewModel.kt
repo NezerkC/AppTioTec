@@ -94,9 +94,6 @@ data class TioTecUiState(
     val urlServidorSpring: String = "http://10.0.2.2:8080/",
     val historialRamPorcentaje: List<Float> = emptyList(),
     val historialAlmacenamientoPorcentaje: List<Float> = emptyList(),
-    val historialRedBajadaKbps: List<Float> = emptyList(),
-    val historialRedSubidaKbps: List<Float> = emptyList(),
-    val historialCpuAppPorcentaje: List<Float> = emptyList(),
     val historialPotenciaWatts: List<Float> = emptyList(),
     val monitoreoEnVivoActivo: Boolean = true
 )

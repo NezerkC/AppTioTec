@@ -42,6 +42,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -108,6 +109,13 @@ fun CuidadoTechScreen(
         onEscanear(context)
     }
 
+    LaunchedEffect(state.monitoreoEnVivoActivo) {
+        while (state.monitoreoEnVivoActivo) {
+            kotlinx.coroutines.delay(5_000L)
+            onRefrescarEnVivo(context)
+        }
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -149,8 +157,19 @@ fun CuidadoTechScreen(
 
         when (pestanaSeleccionada) {
             0 -> {
-                // Tab 0: Hardware Estable (Batería, RAM, Almacenamiento, Sensores)
+                // Tab 0: Hardware Estable (Monitoreo en vivo, Batería, RAM, Almacenamiento, Sensores)
                 val diag = state.diagnosticoSistema
+                item {
+                    TarjetaMonitoreoEnVivo(
+                        monitoreoActivo = state.monitoreoEnVivoActivo,
+                        totalMuestras = state.historialRamPorcentaje.size,
+                        porcentajeRam = diag.ram.porcentajeUsado,
+                        potenciaWatts = state.telemetriaSistema.flujoEnergetico.potenciaWatts,
+                        estadoTermico = state.telemetriaSistema.estadoGlobal.estadoTermicoEtiqueta,
+                        onAlternar = onAlternarEnVivo,
+                        onRefrescar = { onRefrescarEnVivo(context) }
+                    )
+                }
                 item { TarjetaBateriaEstable(bateria = diag.bateria) }
                 item { TarjetaRamEstable(ram = diag.ram) }
                 item { TarjetaAlmacenamientoEstable(almacenamiento = diag.almacenamiento) }
@@ -302,6 +321,62 @@ private fun HeaderHardwareEstable(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Checklist")
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TarjetaMonitoreoEnVivo(
+    monitoreoActivo: Boolean,
+    totalMuestras: Int,
+    porcentajeRam: Int,
+    potenciaWatts: Double,
+    estadoTermico: String,
+    onAlternar: () -> Unit,
+    onRefrescar: () -> Unit
+) {
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Monitoreo en vivo",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (monitoreoActivo) "Activo · actualización cada 5 s" else "Pausado",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = monitoreoActivo,
+                    onCheckedChange = { onAlternar() }
+                )
+            }
+
+            Text(
+                text = "Muestras: $totalMuestras · RAM: $porcentajeRam% · Flujo: $potenciaWatts W · Térmico: $estadoTermico",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            OutlinedButton(
+                onClick = onRefrescar,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Refrescar ahora")
             }
         }
     }

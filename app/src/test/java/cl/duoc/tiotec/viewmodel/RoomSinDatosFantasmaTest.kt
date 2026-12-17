@@ -71,4 +71,28 @@ class RoomSinDatosFantasmaTest {
         val titulos = vm.uiState.value.checklist.filter { !it.completada }.map { it.titulo }
         assertEquals(titulos.size, titulos.toSet().size)
     }
+
+    @Test
+    fun finalizarEvaluacion_conservaMapaExactoDeRespuestasEnRoomYHistorial() = runTest(testDispatcher) {
+        val dao = FakeTioTecDao()
+        val vm = TioTecViewModel(repository = TioTecRepository(dao = dao))
+        advanceUntilIdle()
+
+        val preguntas = vm.uiState.value.preguntas
+        assertTrue("Debe haber preguntas cargadas en el cuestionario", preguntas.isNotEmpty())
+        val respuestasEsperadas = preguntas.mapIndexed { idx, pregunta ->
+            val puntaje = idx % 3 // alterna 0, 1, 2
+            vm.seleccionarRespuesta(pregunta.id, puntaje)
+            pregunta.id to puntaje
+        }.toMap()
+
+        val finalizada = vm.finalizarEvaluacion()
+        advanceUntilIdle()
+
+        assertTrue(finalizada)
+        assertEquals(1, dao.evaluaciones.size)
+        assertEquals(respuestasEsperadas, dao.evaluaciones.first().toDomain().respuestas)
+        assertEquals(1, vm.uiState.value.historial.size)
+        assertEquals(respuestasEsperadas, vm.uiState.value.historial.first().respuestas)
+    }
 }
