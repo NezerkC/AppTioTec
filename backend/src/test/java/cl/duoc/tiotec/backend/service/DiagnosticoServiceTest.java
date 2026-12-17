@@ -84,6 +84,60 @@ class DiagnosticoServiceTest {
     }
 
     @Test
+    void actualizar_existente_actualizaCamposYGuarda() {
+        Diagnostico existente = nuevo("diag-1");
+        Diagnostico datos = nuevo("otro-id-ignorado");
+        datos.setFechaRegistro("17-12-2026 10:00");
+        datos.setTimestampMs(2000L);
+        datos.setNivelBateria(45);
+        datos.setEstaCargando(true);
+        datos.setTemperaturaBateria(36.5f);
+        datos.setVoltajeBateria(4200);
+        datos.setSaludBateria("Regular");
+        datos.setFuenteEnergia("AC");
+        datos.setAlmacenamientoTotalGb(128.0);
+        datos.setAlmacenamientoLibreGb(32.0);
+        datos.setPorcentajeAlmacenamientoUsado(75);
+        datos.setRamTotalMb(8192L);
+        datos.setRamDisponibleMb(2048L);
+        datos.setTotalSensores(14);
+        datos.setConsumoSensoresMa(15.5);
+        datos.setNivelRiesgo("MEDIO");
+        datos.setRecomendacion("Cerrar aplicaciones pesadas");
+
+        when(repository.findById("diag-1")).thenReturn(Optional.of(existente));
+
+        Diagnostico actualizado = service.actualizar("diag-1", datos);
+
+        assertEquals("diag-1", actualizado.getId());
+        assertEquals("17-12-2026 10:00", actualizado.getFechaRegistro());
+        assertEquals(2000L, actualizado.getTimestampMs());
+        assertEquals(45, actualizado.getNivelBateria());
+        assertEquals(true, actualizado.isEstaCargando());
+        assertEquals(36.5f, actualizado.getTemperaturaBateria());
+        assertEquals(4200, actualizado.getVoltajeBateria());
+        assertEquals("Regular", actualizado.getSaludBateria());
+        assertEquals("AC", actualizado.getFuenteEnergia());
+        assertEquals(128.0, actualizado.getAlmacenamientoTotalGb());
+        assertEquals(32.0, actualizado.getAlmacenamientoLibreGb());
+        assertEquals(75, actualizado.getPorcentajeAlmacenamientoUsado());
+        assertEquals(8192L, actualizado.getRamTotalMb());
+        assertEquals(2048L, actualizado.getRamDisponibleMb());
+        assertEquals(14, actualizado.getTotalSensores());
+        assertEquals(15.5, actualizado.getConsumoSensoresMa());
+        assertEquals("MEDIO", actualizado.getNivelRiesgo());
+        assertEquals("Cerrar aplicaciones pesadas", actualizado.getRecomendacion());
+        verify(repository).save(existente);
+    }
+
+    @Test
+    void actualizar_inexistente_lanzaNoEncontrado() {
+        when(repository.findById("no-existe")).thenReturn(Optional.empty());
+        assertThrows(RecursoNoEncontradoException.class, () -> service.actualizar("no-existe", nuevo("no-existe")));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
     void eliminar_existente_borra() {
         when(repository.existsById("diag-1")).thenReturn(true);
         service.eliminar("diag-1");
