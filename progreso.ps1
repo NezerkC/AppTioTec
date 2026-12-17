@@ -1,5 +1,5 @@
 # ==============================================================================
-# AppTioTec - Asistente Local de Avance y Tareas (Unidad 2 - DSY1105)
+# AppTioTec - Asistente Local de Avance y Tareas (Unidad 2 + EFT - DSY1105)
 # Uso en terminal de Android Studio: .\progreso.ps1
 # ==============================================================================
 
@@ -7,7 +7,9 @@ $ErrorActionPreference = "SilentlyContinue"
 $srcDir = Join-Path $PSScriptRoot "app\src\main\java\cl\duoc\tiotec"
 $uiDir = Join-Path $srcDir "ui"
 $docsDir = Join-Path $PSScriptRoot "docs"
+$backendDir = Join-Path $PSScriptRoot "backend\src\main\java\cl\duoc\tiotec\backend"
 $buildGradlePath = Join-Path $PSScriptRoot "app\build.gradle.kts"
+$readmePath = Join-Path $PSScriptRoot "README.md"
 
 $ktFiles = Get-ChildItem -Path $srcDir -Recurse -Filter "*.kt"
 $allCode = ($ktFiles | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }) -join "`n"
@@ -17,6 +19,28 @@ $navFile = Join-Path $srcDir "Navigation.kt"
 $uiCode = (($uiFiles | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }) -join "`n") + "`n" + (Get-Content $navFile -Raw -Encoding UTF8)
 
 $buildGradle = if (Test-Path $buildGradlePath) { Get-Content $buildGradlePath -Raw -Encoding UTF8 } else { "" }
+$readmeCode = if (Test-Path $readmePath) { Get-Content $readmePath -Raw -Encoding UTF8 } else { "" }
+
+$repoPath = Join-Path $srcDir "repository\TioTecRepository.kt"
+$vmPath = Join-Path $srcDir "viewmodel\TioTecViewModel.kt"
+$apiPath = Join-Path $srcDir "data\remote\TioTecApiService.kt"
+$colorPath = Join-Path $srcDir "theme\Color.kt"
+$themePath = Join-Path $srcDir "theme\Theme.kt"
+$camaraLauncherPath = Join-Path $uiDir "components\CamaraLauncher.kt"
+$diagControllerPath = Join-Path $backendDir "controller\DiagnosticoController.java"
+$diagServicePath = Join-Path $backendDir "service\DiagnosticoService.java"
+
+$repoCode = if (Test-Path $repoPath) { Get-Content $repoPath -Raw -Encoding UTF8 } else { "" }
+$vmCode = if (Test-Path $vmPath) { Get-Content $vmPath -Raw -Encoding UTF8 } else { "" }
+$apiCode = if (Test-Path $apiPath) { Get-Content $apiPath -Raw -Encoding UTF8 } else { "" }
+$colorCode = if (Test-Path $colorPath) { Get-Content $colorPath -Raw -Encoding UTF8 } else { "" }
+$themeCode = if (Test-Path $themePath) { Get-Content $themePath -Raw -Encoding UTF8 } else { "" }
+$camaraLauncherCode = if (Test-Path $camaraLauncherPath) { Get-Content $camaraLauncherPath -Raw -Encoding UTF8 } else { "" }
+$diagControllerCode = if (Test-Path $diagControllerPath) { Get-Content $diagControllerPath -Raw -Encoding UTF8 } else { "" }
+$diagServiceCode = if (Test-Path $diagServicePath) { Get-Content $diagServicePath -Raw -Encoding UTF8 } else { "" }
+
+$mensajeErrorPath = Join-Path $srcDir "data\remote\MensajeError.kt"
+$contrasteTestPath = Join-Path $PSScriptRoot "app\src\test\java\cl\duoc\tiotec\ui\components\ColoresRiesgoContrasteTest.kt"
 
 $tasks = @(
     @{
@@ -70,14 +94,50 @@ $tasks = @(
     @{
         Id = "Tarea 09 (Guia 13)"
         Title = "Recursos Nativos: Camara para Dispositivos y Notificaciones"
-        Done = $uiCode.Contains("rememberLauncherForActivityResult") -and ($uiCode.Contains("TakePicturePreview") -or $uiCode.Contains("TakePicture") -or $uiCode.Contains("RequestPermission"))
-        Guide = "Integrar rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) para capturar foto del dispositivo y alerta con NotificationCompat."
+        Done = $allCode.Contains("rememberLauncherForActivityResult") -and ($allCode.Contains("TakePicturePreview") -or $allCode.Contains("TakePicture") -or $allCode.Contains("RequestPermission"))
+        Guide = "Integrar rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) en nativo/CamaraHelper.kt y alerta con NotificationCompat."
     },
     @{
         Id = "Tarea 10 (Act. 2.5)"
         Title = "Persistencia Local Relacional con Room Database (SQLite)"
         Done = $allCode.Contains("@Entity") -and $allCode.Contains("@Dao") -and $allCode.Contains("@Database")
         Guide = "Configurar Room (@Entity, @Dao, @Database) para almacenar evaluaciones, dispositivos y checklist en SQLite."
+    },
+    @{
+        Id = "EFT-01 (Issue #36)"
+        Title = "CRUD completo de diagnosticos: PUT con servicio y test"
+        Done = $diagControllerCode.Contains("@PutMapping") -and $diagServiceCode.Contains("actualizar(") -and $readmeCode.Contains("/api/v1/diagnosticos/{id}") -and $readmeCode.Contains('| `PUT` | `/api/v1/diagnosticos/{id}`')
+        Guide = "Implementar PUT /api/v1/diagnosticos/{id} en DiagnosticoController y DiagnosticoService, con tests y tabla en README.md."
+    },
+    @{
+        Id = "EFT-04 (Issue #39)"
+        Title = "Excepciones especificas con mensajes claros en la UI"
+        Done = (Test-Path $mensajeErrorPath) -and (-not $repoCode.Contains("catch (e: Exception)")) -and (-not $vmCode.Contains("localizedMessage"))
+        Guide = "Crear MensajeError.kt, capturar excepciones especificas en TioTecRepository y traducir errores en TioTecViewModel."
+    },
+    @{
+        Id = "EFT-05 (Issue #40)"
+        Title = "Eliminar diagnosticos tambien en el servidor (DELETE desde app)"
+        Done = $apiCode.Contains('@DELETE("api/v1/diagnosticos/{id}")') -and $repoCode.Contains("fun eliminarDiagnosticoRemoto")
+        Guide = "Agregar DELETE de diagnosticos en TioTecApiService y eliminarDiagnosticoRemoto en TioTecRepository."
+    },
+    @{
+        Id = "EFT-06 (Issue #41)"
+        Title = "Planificacion GitHub Projects Autopilot y documentacion"
+        Done = $readmeCode.Contains("github.com/users/NezerkC/projects/5") -and (Test-Path "$docsDir\04-Planificacion-GitHub-Projects-y-CI.md") -and (Test-Path (Join-Path $PSScriptRoot "progreso.ps1"))
+        Guide = "Documentar GitHub Projects en reemplazo de Trello y mantener sincronizados auto-progress-tracker.yml y progreso.ps1."
+    },
+    @{
+        Id = "EFT-07 (Issue #42)"
+        Title = "Paleta de colores propia MD3 y contraste WCAG AA"
+        Done = (-not $colorCode.Contains("Purple80")) -and $themeCode.Contains("dynamicColor: Boolean = false") -and (Test-Path $contrasteTestPath)
+        Guide = "Definir paleta propia TioTec en Color.kt, desactivar dynamicColor por defecto y validar contraste WCAG AA en ColoresRiesgoContrasteTest.kt."
+    },
+    @{
+        Id = "EFT-08 (Issue #43)"
+        Title = "Limpieza de codigo muerto, guia de defensa EFT y backlog"
+        Done = (-not $camaraLauncherCode.Contains("rememberLauncherForActivityResult")) -and (Test-Path "$docsDir\07-Guia-Defensa-EFT.md") -and (Test-Path "$docsDir\08-Backlog-Del-Proyecto.md")
+        Guide = "Eliminar launcher sin uso en CamaraLauncher.kt y crear 07-Guia-Defensa-EFT.md y 08-Backlog-Del-Proyecto.md."
     }
 )
 
@@ -87,7 +147,7 @@ $pct = [math]::Round(($doneCount / $total) * 100)
 
 Write-Host ""
 Write-Host "======================================================================" -ForegroundColor Cyan
-Write-Host "  ESTADO AUTOMATICO DEL PROYECTO APPTIOTEC: $pct% ($doneCount/$total Tareas)" -ForegroundColor Cyan
+Write-Host "  ESTADO AUTOMATICO DE APPTIOTEC (UNIDAD 2 + EFT): $pct% ($doneCount/$total Tareas)" -ForegroundColor Cyan
 Write-Host "======================================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -113,7 +173,7 @@ if ($null -ne $nextTask) {
     Write-Host "        automaticamente y asignara el autor del push en GitHub Projects." -ForegroundColor Gray
     Write-Host "----------------------------------------------------------------------" -ForegroundColor Yellow
 } else {
-    Write-Host "  [EXITO] Todas las tareas de la Unidad 2 estan completadas!" -ForegroundColor Green
+    Write-Host "  [EXITO] Todas las tareas de Unidad 2 y cierre EFT estan completadas!" -ForegroundColor Green
 }
 
 Write-Host ""
@@ -133,4 +193,3 @@ foreach ($c in $recentCommits) {
 }
 Write-Host "======================================================================" -ForegroundColor Cyan
 Write-Host ""
-
