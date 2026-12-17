@@ -176,11 +176,13 @@ class FakeTioTecApiService : TioTecApiService {
     var llamadasEnviar = 0
     var llamadasObtener = 0
 
-    // "Servidor" en memoria para los dispositivos
+    // "Servidor" en memoria para los dispositivos y diagnósticos
     val servidor = linkedMapOf<String, DispositivoDto>()
+    val diagnosticosServidor = linkedMapOf<String, DiagnosticoHardwareResponseDto>()
     var llamadasPost = 0
     var llamadasPut = 0
     var llamadasDelete = 0
+    var llamadasEliminarDiagnostico = 0
 
     override suspend fun obtenerDispositivos(): List<DispositivoDto> = servidor.values.toList()
 
@@ -207,12 +209,12 @@ class FakeTioTecApiService : TioTecApiService {
 
     override suspend fun obtenerDiagnosticosRemotos(): List<DiagnosticoHardwareResponseDto> {
         llamadasObtener++
-        return emptyList()
+        return diagnosticosServidor.values.toList()
     }
 
     override suspend fun enviarDiagnosticoRemoto(request: DiagnosticoHardwareRequestDto): DiagnosticoHardwareResponseDto {
         llamadasEnviar++
-        return DiagnosticoHardwareResponseDto(
+        val dto = DiagnosticoHardwareResponseDto(
             id = request.id,
             fechaRegistro = request.fechaRegistro,
             timestampMs = request.timestampMs,
@@ -233,6 +235,14 @@ class FakeTioTecApiService : TioTecApiService {
             recomendacion = request.recomendacion,
             sincronizadoRemoto = true
         )
+        diagnosticosServidor[request.id] = dto
+        return dto
+    }
+
+    override suspend fun eliminarDiagnosticoRemoto(id: String): Response<Unit> {
+        llamadasEliminarDiagnostico++
+        return if (diagnosticosServidor.remove(id) != null) Response.success(Unit)
+        else Response.error(404, "".toResponseBody(null))
     }
 }
 
@@ -242,6 +252,7 @@ class FakeApiCaida : TioTecApiService {
     private fun caida(): Nothing = throw java.io.IOException("Failed to connect to /10.0.2.2:8080")
     override suspend fun obtenerDiagnosticosRemotos(): List<DiagnosticoHardwareResponseDto> = caida()
     override suspend fun enviarDiagnosticoRemoto(request: DiagnosticoHardwareRequestDto): DiagnosticoHardwareResponseDto = caida()
+    override suspend fun eliminarDiagnosticoRemoto(id: String): Response<Unit> = caida()
     override suspend fun obtenerDispositivos(): List<DispositivoDto> = caida()
     override suspend fun crearDispositivo(dispositivo: DispositivoDto): DispositivoDto = caida()
     override suspend fun actualizarDispositivo(id: String, dispositivo: DispositivoDto): DispositivoDto = caida()

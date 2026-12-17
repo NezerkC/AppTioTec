@@ -57,6 +57,8 @@ class ExcepcionesRemotasViewModelTest {
         override suspend fun obtenerDiagnosticosRemotos(): List<DiagnosticoHardwareResponseDto> = throw proveedorError()
         override suspend fun enviarDiagnosticoRemoto(request: DiagnosticoHardwareRequestDto): DiagnosticoHardwareResponseDto =
             throw proveedorError()
+        override suspend fun eliminarDiagnosticoRemoto(id: String): Response<Unit> =
+            respuestaDelete ?: throw proveedorError()
         override suspend fun obtenerDispositivos(): List<DispositivoDto> = throw proveedorError()
         override suspend fun crearDispositivo(dispositivo: DispositivoDto): DispositivoDto = throw proveedorError()
         override suspend fun actualizarDispositivo(id: String, dispositivo: DispositivoDto): DispositivoDto =
@@ -122,6 +124,7 @@ class ExcepcionesRemotasViewModelTest {
             )
             assertTrue(repo.enviarDiagnosticoRemoto(diagnosticoPrueba()).exceptionOrNull() === esperada)
             assertTrue(repo.obtenerDiagnosticosRemotos().exceptionOrNull() === esperada)
+            assertTrue(repo.eliminarDiagnosticoRemoto("diag_test").exceptionOrNull() === esperada)
             assertTrue(repo.crearDispositivoRemoto(dispositivoPrueba()).exceptionOrNull() === esperada)
             assertTrue(repo.descargarDispositivosRemotos().exceptionOrNull() === esperada)
             assertTrue(repo.eliminarDispositivoRemoto("disp_test").exceptionOrNull() === esperada)
