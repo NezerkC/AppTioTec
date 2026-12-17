@@ -106,6 +106,7 @@ URL base: `http://localhost:8080` desde el PC · `http://10.0.2.2:8080` desde el
 | `GET` | `/api/v1/diagnosticos` | Lista los diagnósticos de hardware | 200 |
 | `GET` | `/api/v1/diagnosticos/{id}` | Obtiene un diagnóstico de hardware | 200 · 404 |
 | `POST` | `/api/v1/diagnosticos` | Registra un diagnóstico de hardware | 201 · 400 |
+| `PUT` | `/api/v1/diagnosticos/{id}` | Actualiza un diagnóstico de hardware | 200 · 400 · 404 |
 | `DELETE` | `/api/v1/diagnosticos/{id}` | Elimina un diagnóstico de hardware | 204 · 404 |
 
 Cuerpo de un dispositivo:
