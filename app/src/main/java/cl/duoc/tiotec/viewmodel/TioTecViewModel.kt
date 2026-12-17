@@ -683,10 +683,12 @@ class TioTecViewModel(
     private fun aplicarTelemetriaConHistorial(
         current: TioTecUiState,
         hardware: DiagnosticoHardware,
-        diagnostico: DiagnosticoSistema
+        diagnostico: DiagnosticoSistema,
+        telemetria: TelemetriaSistema
     ): TioTecUiState = current.copy(
         diagnosticoHardware = hardware,
         diagnosticoSistema = diagnostico,
+        telemetriaSistema = telemetria,
         historialRamPorcentaje = agregarMuestra(
             current.historialRamPorcentaje,
             diagnostico.ram.porcentajeUsado.toFloat()
@@ -694,8 +696,33 @@ class TioTecViewModel(
         historialAlmacenamientoPorcentaje = agregarMuestra(
             current.historialAlmacenamientoPorcentaje,
             diagnostico.almacenamiento.porcentajeUsado.toFloat()
+        ),
+        historialPotenciaWatts = agregarMuestra(
+            current.historialPotenciaWatts,
+            telemetria.flujoEnergetico.potenciaWatts.toFloat()
         )
     )
+
+    internal fun aplicarLecturaHardware(
+        hardware: DiagnosticoHardware,
+        diagnostico: DiagnosticoSistema,
+        telemetria: TelemetriaSistema,
+        bienestar: MetricasBienestarDigital? = null,
+        mensajeExito: String? = null
+    ) {
+        _uiState.update { current ->
+            val base = current.copy(
+                metricasBienestar = bienestar ?: current.metricasBienestar,
+                mensajeExito = mensajeExito ?: current.mensajeExito
+            )
+            aplicarTelemetriaConHistorial(
+                current = base,
+                hardware = hardware,
+                diagnostico = diagnostico,
+                telemetria = telemetria
+            )
+        }
+    }
 
     /**
      * Consulta los sensores nativos estables del dispositivo y actualiza el estado de la UI.
@@ -704,13 +731,13 @@ class TioTecViewModel(
         val hardware = HardwareSaludHelper.obtenerDiagnostico(context)
         val bienestar = BienestarDigitalHelper.obtenerMetricas(context)
         val diagnostico = TelemetriaSistemaHelper.capturarDiagnostico(context)
-        _uiState.update { current ->
-            aplicarTelemetriaConHistorial(
-                current = current.copy(metricasBienestar = bienestar),
-                hardware = hardware,
-                diagnostico = diagnostico
-            )
-        }
+        val telemetria = TelemetriaSistemaHelper.obtenerTelemetria(context)
+        aplicarLecturaHardware(
+            hardware = hardware,
+            diagnostico = diagnostico,
+            telemetria = telemetria,
+            bienestar = bienestar
+        )
     }
 
     /**
@@ -719,13 +746,12 @@ class TioTecViewModel(
     fun refrescarTelemetriaEnVivo(context: Context) {
         val hardware = HardwareSaludHelper.obtenerDiagnostico(context)
         val diagnostico = TelemetriaSistemaHelper.capturarDiagnostico(context)
-        _uiState.update { current ->
-            aplicarTelemetriaConHistorial(
-                current = current,
-                hardware = hardware,
-                diagnostico = diagnostico
-            )
-        }
+        val telemetria = TelemetriaSistemaHelper.obtenerTelemetria(context)
+        aplicarLecturaHardware(
+            hardware = hardware,
+            diagnostico = diagnostico,
+            telemetria = telemetria
+        )
     }
 
     fun alternarMonitoreoEnVivo() {
@@ -742,18 +768,16 @@ class TioTecViewModel(
         val hardware = HardwareSaludHelper.obtenerDiagnostico(context)
         val bienestar = BienestarDigitalHelper.obtenerMetricas(context)
         val diagnostico = TelemetriaSistemaHelper.capturarDiagnostico(context)
+        val telemetria = TelemetriaSistemaHelper.obtenerTelemetria(context)
         ChequeoMantenimientoHelper.evaluarYNotificar(context, hardware, bienestar)
 
-        _uiState.update { current ->
-            aplicarTelemetriaConHistorial(
-                current = current.copy(
-                    metricasBienestar = bienestar,
-                    mensajeExito = "Escaneo de hardware y bienestar completado con éxito"
-                ),
-                hardware = hardware,
-                diagnostico = diagnostico
-            )
-        }
+        aplicarLecturaHardware(
+            hardware = hardware,
+            diagnostico = diagnostico,
+            telemetria = telemetria,
+            bienestar = bienestar,
+            mensajeExito = "Escaneo de hardware y bienestar completado con éxito"
+        )
     }
 
     fun onUrlServidorSpringChange(nuevaUrl: String) {

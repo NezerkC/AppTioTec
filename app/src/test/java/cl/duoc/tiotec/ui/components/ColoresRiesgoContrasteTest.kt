@@ -15,6 +15,7 @@ import cl.duoc.tiotec.theme.TioTecNeutralDarkSurface
 import cl.duoc.tiotec.theme.TioTecTeal20
 import cl.duoc.tiotec.theme.TioTecTeal40
 import cl.duoc.tiotec.theme.TioTecTeal80
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.max
@@ -51,6 +52,17 @@ class ColoresRiesgoContrasteTest {
                 contraste >= 4.5
             )
         }
+    }
+
+    @Test
+    fun semaforoRiesgoMedio_cumpleContrasteWcagAaYNoUsaNaranjaInsuficiente() {
+        val coloresMedio = coloresDe(NivelRiesgo.MEDIO)
+        val contraste = razonContraste(coloresMedio.texto, coloresMedio.fondo)
+        assertTrue(
+            "El nivel MEDIO debe tener contraste >= 4.5:1 sobre fondo (actual: $contraste)",
+            contraste >= 4.5
+        )
+        assertNotEquals(Color(0xFFE65100), coloresMedio.texto)
     }
 
     @Test

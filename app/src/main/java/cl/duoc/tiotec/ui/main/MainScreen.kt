@@ -60,6 +60,7 @@ import cl.duoc.tiotec.model.PrioridadAccion
 import cl.duoc.tiotec.model.TipoDispositivo
 import cl.duoc.tiotec.model.Usuario
 import cl.duoc.tiotec.theme.AppTioTecTheme
+import cl.duoc.tiotec.ui.components.coloresDe
 import cl.duoc.tiotec.viewmodel.TioTecUiState
 import cl.duoc.tiotec.data.local.TioTecDatabase
 import cl.duoc.tiotec.repository.TioTecRepository
@@ -373,34 +374,19 @@ private fun SemaforoRiesgoCard(
 ) {
     val nivel = evaluacion?.nivelRiesgo ?: NivelRiesgo.MEDIO
 
-    val targetCardColor = when (nivel) {
-        NivelRiesgo.BAJO -> Color(0xFFE8F5E9)
-        NivelRiesgo.MEDIO -> Color(0xFFFFF8E1)
-        NivelRiesgo.ALTO -> Color(0xFFFFEBEE)
-    }
-    val targetContentColor = when (nivel) {
-        NivelRiesgo.BAJO -> Color(0xFF1B5E20)
-        NivelRiesgo.MEDIO -> Color(0xFFE65100)
-        NivelRiesgo.ALTO -> Color(0xFFB71C1C)
-    }
-    val targetBadgeColor = when (nivel) {
-        NivelRiesgo.BAJO -> Color(0xFF2E7D32)
-        NivelRiesgo.MEDIO -> Color(0xFFF57C00)
-        NivelRiesgo.ALTO -> Color(0xFFD32F2F)
-    }
-
+    val colores = coloresDe(nivel)
     val cardColor by animateColorAsState(
-        targetValue = targetCardColor,
+        targetValue = colores.fondo,
         animationSpec = tween(durationMillis = 500),
         label = "animatedCardColor"
     )
     val contentColor by animateColorAsState(
-        targetValue = targetContentColor,
+        targetValue = colores.texto,
         animationSpec = tween(durationMillis = 500),
         label = "animatedContentColor"
     )
     val badgeColor by animateColorAsState(
-        targetValue = targetBadgeColor,
+        targetValue = colores.acento,
         animationSpec = tween(durationMillis = 500),
         label = "animatedBadgeColor"
     )
